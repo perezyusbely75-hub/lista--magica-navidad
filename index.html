@@ -112,3 +112,180 @@ placeholder="🎁 Escribe tu nombre">
 <br>
 
 <select id="person
+<select id="personaje">
+<option value="Papá Noel">🎅 Papá Noel</option>
+<option value="Reyes Magos">👑 Reyes Magos</option>
+</select>
+
+<br>
+
+<button onclick="iniciarJuego()">
+Comenzar 🎁
+</button>
+
+</div>
+
+<div id="quiz" class="hidden">
+
+<h2 id="contador"></h2>
+
+<div id="pregunta" class="question"></div>
+
+<button onclick="responder(true)">
+✅ Sí
+</button>
+
+<button onclick="responder(false)">
+❌ No
+</button>
+
+</div>
+
+<div id="resultado" class="hidden">
+
+<h1 id="tituloFinal"></h1>
+
+<h2 id="puntosFinal"></h2>
+
+<div class="certificado">
+
+<h2>🏆 CERTIFICADO OFICIAL 🏆</h2>
+
+<p>Se concede a:</p>
+
+<h1 id="nombreCertificado"></h1>
+
+<p>Por demostrar un gran espíritu navideño.</p>
+
+<p id="firma"></p>
+
+</div>
+
+<button onclick="window.print()">
+🖨️ Imprimir certificado
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const preguntas = [
+"¿Ayudas a tus padres en casa?",
+"¿Recoges tus juguetes?",
+"¿Eres amable con tus amigos?",
+"¿Compartes tus cosas?",
+"¿Respetas a tus profesores?",
+"¿Dices por favor y gracias?",
+"¿Intentas hacer buenas acciones?",
+"¿Ayudas cuando alguien está triste?",
+"¿Cuidas a tus mascotas?",
+"¿Te esfuerzas en el colegio?"
+];
+
+let actual = 0;
+let puntos = 0;
+
+function iniciarJuego(){
+
+const nombre = document.getElementById("nombre").value;
+
+if(nombre.trim()===""){
+alert("Escribe tu nombre");
+return;
+}
+
+document.getElementById("inicio").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+
+mostrarPregunta();
+}
+
+function mostrarPregunta(){
+
+document.getElementById("contador").innerHTML =
+"Pregunta " + (actual+1) + " de " + preguntas.length;
+
+document.getElementById("pregunta").innerHTML =
+preguntas[actual];
+}
+
+function responder(valor){
+
+if(valor){
+puntos+=10;
+}
+
+actual++;
+
+if(actual<preguntas.length){
+mostrarPregunta();
+}else{
+mostrarResultado();
+}
+}
+
+function mostrarResultado(){
+
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("resultado").classList.remove("hidden");
+
+const nombre =
+document.getElementById("nombre").value;
+
+const personaje =
+document.getElementById("personaje").value;
+
+document.getElementById("nombreCertificado").innerHTML =
+nombre;
+
+document.getElementById("puntosFinal").innerHTML =
+"⭐ Puntuación: " + puntos + "/100";
+
+if(personaje==="Papá Noel"){
+
+document.getElementById("tituloFinal").innerHTML =
+"🎅 ¡Felicidades " + nombre + "!";
+
+document.getElementById("firma").innerHTML =
+"🎅 Firmado por Papá Noel";
+
+}else{
+
+document.getElementById("tituloFinal").innerHTML =
+"👑 ¡Felicidades " + nombre + "!";
+
+document.getElementById("firma").innerHTML =
+"👑 Firmado por los Reyes Magos";
+
+}
+}
+
+function nieve(){
+
+const copo = document.createElement("div");
+
+copo.innerHTML = "❄";
+copo.classList.add("snow");
+
+copo.style.left =
+Math.random()*window.innerWidth+"px";
+
+copo.style.fontSize =
+(10+Math.random()*20)+"px";
+
+copo.style.animationDuration =
+(4+Math.random()*5)+"s";
+
+document.body.appendChild(copo);
+
+setTimeout(()=>copo.remove(),9000);
+}
+
+setInterval(nieve,300);
+
+</script>
+
+</body>
+</html>
