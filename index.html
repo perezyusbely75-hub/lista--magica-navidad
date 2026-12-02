@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Lista Mágica de Navidad 🎅</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(180deg,#0f3460,#16213e);
+    min-height:100vh;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+.container{
+    width:90%;
+    max-width:700px;
+    background:rgba(255,255,255,.1);
+    border-radius:20px;
+    padding:30px;
+    text-align:center;
+    box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+h1{
+    margin-bottom:15px;
+}
+
+.question{
+    font-size:24px;
+    margin:30px 0;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    border-radius:12px;
+    padding:15px 30px;
+    margin:10px;
+    color:white;
+    font-size:18px;
+}
+
+.start-btn{
+    background:#e63946;
+}
+
+.yes{
+    background:#2a9d8f;
+}
+
+.no{
+    background:#e76f51;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="inicio">
+
+        <h1>🎄 Lista Mágica de Navidad 🎄</h1>
+
+        <p>
+            Responde las preguntas y descubre si los duendes de Navidad
+            te recomendarán para la lista de regalos.
+        </p>
+
+        <button class="start-btn" onclick="iniciarJuego()">
+            Comenzar 🎁
+        </button>
+
+    </div>
+
+    <div id="quiz" class="hidden">
+
+        <h2 id="contador"></h2>
+
+        <div class="question" id="pregunta"></div>
+
+        <button class="yes" onclick="responder(true)">
+            ✅ Sí
+        </button>
+
+        <button class="no" onclick="responder(false)">
+            ❌ No
+        </button>
+
+    </div>
+
+    <div id="resultado" class="hidden">
+
+        <h1 id="tituloResultado"></h1>
+
+        <h2 id="puntuacion"></h2>
+
+        <p id="mensaje"></p>
+
+        <br>
+
+        <button class="start-btn" onclick="location.reload()">
+            Jugar otra vez
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const preguntas = [
+"¿Has ayudado a tus padres en casa?",
+"¿Recoges tus juguetes después de jugar?",
+"¿Has sido amable con tus amigos?",
+"¿Respetas a tus profesores?",
+"¿Compartes tus cosas cuando alguien lo necesita?",
+"¿Dices por favor y gracias?",
+"¿Intentas hacer buenas acciones?",
+"¿Ayudas a alguien cuando está triste?",
+"¿Cuidas de tus mascotas?",
+"¿Te esfuerzas en el colegio?"
+];
+
+let preguntaActual = 0;
+let puntos = 0;
+
+function iniciarJuego(){
+
+    document.getElementById('inicio').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+
+    mostrarPregunta();
+}
+
+function mostrarPregunta(){
+
+    document.getElementById('contador').innerText =
+    "Pregunta " + (preguntaActual + 1) +
+    " de " + preguntas.length;
+
+    document.getElementById('pregunta').innerText =
+    preguntas[preguntaActual];
+}
+
+function responder(valor){
+
+    if(valor){
+        puntos += 10;
+    }
+
+    preguntaActual++;
+
+    if(preguntaActual < preguntas.length){
+        mostrarPregunta();
+    }else{
+        mostrarResultado();
+    }
+}
+
+function mostrarResultado(){
+
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('resultado').classList.remove('hidden');
+
+    document.getElementById('puntuacion').innerText =
+    "Puntuación: " + puntos + "/100";
+
+    let titulo = "";
+    let mensaje = "";
+
+    if(puntos >= 90){
+        titulo = "🎅 ¡Ayudante Oficial de Papá Noel!";
+        mensaje = "Los duendes dicen que tienes un excelente espíritu navideño.";
+    }
+    else if(puntos >= 70){
+        titulo = "🎁 ¡Estás en la Lista de Regalos!";
+        mensaje = "Has demostrado muchas buenas acciones este año.";
+    }
+    else if(puntos >= 50){
+        titulo = "⭐ Vas por buen camino";
+        mensaje = "Unas cuantas buenas acciones más y sorprenderás a los duendes.";
+    }
+    else{
+        titulo = "🧝 Los Duendes Te Observan";
+        mensaje = "Todavía puedes mejorar. Cada día es una nueva oportunidad.";
+    }
+
+    document.getElementById('tituloResultado').innerText = titulo;
+    document.getElementById('mensaje').innerText = mensaje;
+}
+
+</script>
+
+</body>
+</html>
