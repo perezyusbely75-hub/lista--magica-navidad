@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎄 Lista Mágica de Navidad</title>
-
 <style>
 body{
 font-family:Arial,sans-serif;
@@ -12,16 +11,27 @@ background:#16325c;
 text-align:center;
 padding:30px;
 color:white;
+margin:0;
+overflow-x:hidden;
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
 }
-
+body.fondo-santa{
+background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=1200&q=80');
+}
+body.fondo-reyes{
+background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=1200&q=80');
+}
 .caja{
-background:#2e4a74;
+background:rgba(46,74,116,0.92);
 padding:30px;
 border-radius:20px;
 max-width:700px;
 margin:auto;
+position:relative;
+z-index:2;
 }
-
 input,select{
 padding:12px;
 width:250px;
@@ -29,7 +39,6 @@ border-radius:10px;
 border:none;
 margin:10px;
 }
-
 button{
 padding:12px 25px;
 border:none;
@@ -38,12 +47,12 @@ background:#e63946;
 color:white;
 font-size:18px;
 cursor:pointer;
+margin:8px;
 }
-
-.oculto{
-display:none;
-}
-
+.btn-si{ background:#2ecc71; width:100%; }
+.btn-maso{ background:#f1c40f; color:#333; width:100%; }
+.btn-no{ background:#e74c3c; width:100%; }
+.oculto{ display:none; }
 #certificado{
 background:white;
 color:black;
@@ -51,120 +60,227 @@ padding:20px;
 border-radius:15px;
 margin-top:20px;
 }
+.barra{ background:#ffffff33; height:15px; border-radius:10px; overflow:hidden; margin:15px 0; }
+#progreso{ background:#2ecc71; height:100%; width:0%; }
+#preguntaTexto{ font-size:22px; min-height:60px; }
+#fotoPersonaje{
+width:160px; height:160px; object-fit:cover;
+border-radius:50%; border:5px solid white;
+margin:10px auto; display:none;
+box-shadow:0 0 20px white;
+}
+/* CARITA GRANDE DE LA NOTA */
+#caritaFinal{
+font-size:100px;
+margin:5px 0;
+animation: saltar 0.8s infinite alternate;
+}
+@keyframes saltar{ from{ transform:scale(1);} to{ transform:scale(1.15);} }
+#notaFinal{ font-size:28px; font-weight:bold; }
+/* COPOS */
+.copo{
+position:fixed; top:-20px; color:white;
+font-size:20px; z-index:1; pointer-events:none;
+animation: caer linear infinite;
+}
+@keyframes caer{ to{ transform: translateY(110vh) rotate(360deg); } }
 </style>
 </head>
-
 <body>
 
 <div class="caja">
 
+<!-- INICIO -->
 <div id="inicio">
-
 <h1>🎄 Lista Mágica de Navidad 🎄</h1>
-
 <p>Descubre si estás preparado para entrar en la lista mágica.</p>
-
+<img id="fotoPersonaje" src="">
 <input type="text" id="nombre" placeholder="🎁 Escribe tu nombre">
-
 <br>
-
-<select id="personaje">
+<select id="personaje" onchange="cambiarFondo()">
 <option value="Papá Noel">🎅 Papá Noel</option>
 <option value="Reyes Magos">👑 Reyes Magos</option>
 </select>
-
 <br>
-PREGUNTAS,
-  ¿EMPEZAMOS?
-<option value= "SI           NO">
-  ¿TE GUSTAN LOS ESTUDIOS?
-<option value= "SI           NO">
- ¿TE CEPILLAS LOS DIENTES?
-<option value= "SI           NO">
- ¿COMES FRUTAS Y VERDURAS?
- <option value= "SI           NO"> 
- ¿DICES MENTIRAS?
-  <option value= "SI           NO">
-  ¿ DUERMES TEMPRANO?
-    <option value= "SI         NO">
-¿ USAS MUCHO EL TELEFONO?
-      <option value= "SI      NO">
-  ¿PELEAS CON OTROS NIÑOS?
-        <option value= "SI           NO">
-  ¿TE GUSTA BAÑARTE?
-          <option value= "SI           NO">
-      
-<button onclick="mostrarCertificado()">
-Comenzar 🎁
-</button>
-
+<button onclick="empezarPreguntas()">Comenzar 🎁</button>
 </div>
 
+<!-- PREGUNTAS -->
+<div id="preguntasPantalla" class="oculto">
+<h1>🎄 ¿Cómo te has portado? 🎄</h1>
+<p id="contador"></p>
+<div class="barra"><div id="progreso"></div></div>
+<h2 id="preguntaTexto"></h2>
+<button class="btn-si" onclick="responder(2)">😇 ¡SÍ, muy bien!</button><br>
+<button class="btn-maso" onclick="responder(1)">😐 Más o menos</button><br>
+<button class="btn-no" onclick="responder(0)">😈 No mucho...</button>
+</div>
+
+<!-- RESULTADO -->
 <div id="resultado" class="oculto">
-
+<div id="caritaFinal"></div>
+<div id="notaFinal"></div>
 <h1 id="saludo"></h1>
-
+<p id="mensajeComportamiento"></p>
 <div id="certificado">
-
 <h2>🏆 CERTIFICADO OFICIAL 🏆</h2>
-
 <p>Se concede a:</p>
-
 <h1 id="nombreFinal"></h1>
-
-<p>
-Por demostrar un excelente espíritu navideño.
-</p>
-
+<p id="textoCertificado"></p>
 <h3 id="firma"></h3>
-
 </div>
-
 <br>
-
-<button onclick="window.print()">
-🖨️ Imprimir certificado
-</button>
-
+<button onclick="window.print()">🖨️ Imprimir certificado</button>
+<br>
+<button onclick="location.reload()">🔄 Otro niño</button>
 </div>
 
 </div>
 
 <script>
+// ===== FOTOS =====
+const FOTO_SANTA = "https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=800&q=80";
+const FOTO_REYES = "https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=800&q=80";
+
+function cambiarFondo(){
+  let personaje = document.getElementById('personaje').value;
+  let foto = document.getElementById('fotoPersonaje');
+  foto.style.display = "block";
+  if(personaje == "Papá Noel"){
+    document.body.classList.add('fondo-santa');
+    document.body.classList.remove('fondo-reyes');
+    foto.src = FOTO_SANTA;
+  } else {
+    document.body.classList.add('fondo-reyes');
+    document.body.classList.remove('fondo-santa');
+    foto.src = FOTO_REYES;
+  }
+}
+cambiarFondo();
+
+// ===== NIEVE =====
+for(let i=0; i<40; i++){
+  let copo = document.createElement('div');
+  copo.className = 'copo';
+  copo.innerHTML = '❄';
+  copo.style.left = Math.random()*100 + 'vw';
+  copo.style.fontSize = (Math.random()*15+12) + 'px';
+  copo.style.opacity = Math.random()*0.7+0.3;
+  copo.style.animationDuration = (Math.random()*5+5) + 's';
+  copo.style.animationDelay = (Math.random()*5) + 's';
+  document.body.appendChild(copo);
+}
+
+// ===== LAS 30 PREGUNTAS =====
+const preguntas = [
+  "¿Has recogido tus juguetes hoy?",
+  "¿Has ayudado a mamá o papá en casa?",
+  "¿Has compartido tus juguetes con otros niños?",
+  "¿Has hecho los deberes sin pelear?",
+  "¿Has dicho por favor y gracias?",
+  "¿Te has lavado los dientes sin que te lo digan?",
+  "¿Has tratado bien a tus hermanos o amigos?",
+  "¿Has obedecido cuando te pidieron algo?",
+  "¿Has comido todo sin protestar?",
+  "¿Has recogido tu plato después de comer?",
+  "¿Has hecho tu cama esta mañana?",
+  "¿Has guardado tu ropa y tus zapatos?",
+  "¿Has cuidado tus juguetes y no los has roto?",
+  "¿Has pedido perdón cuando te has equivocado?",
+  "¿Has abrazado a mamá o papá hoy?",
+  "¿Has escuchado cuando te estaban hablando?",
+  "¿Has esperado tu turno para hablar o jugar?",
+  "¿Has jugado sin pelear con nadie?",
+  "¿Has ayudado a un amigo que lo necesitaba?",
+  "¿Has sido amable con tus abuelos?",
+  "¿Has recogido la mesa después de cenar?",
+  "¿Te has duchado sin que te lo repitan 10 veces?",
+  "¿Has leído un ratito o has hecho algo bonito?",
+  "¿Has tirado la basura en su sitio?",
+  "¿Has cuidado a tu mascota?",
+  "¿Has dejado el móvil o la tablet sin llorar?",
+  "¿Te has dormido a la hora sin protestar?",
+  "¿Has guardado los zapatos al entrar a casa?",
+  "¿Has dicho la verdad aunque te diera vergüenza?",
+  "¿Has dado las gracias por tu comida y tus juguetes?"
+];
+
+let indice = 0;
+let puntos = 0;
+let nombreGlobal = "";
+let personajeGlobal = "";
+
+function empezarPreguntas(){
+  let nombre = document.getElementById('nombre').value;
+  if(nombre===""){ alert("Escribe tu nombre"); return; }
+  nombreGlobal = nombre;
+  personajeGlobal = document.getElementById('personaje').value;
+  document.getElementById('inicio').classList.add('oculto');
+  document.getElementById('preguntasPantalla').classList.remove('oculto');
+  mostrarPregunta();
+}
+
+function mostrarPregunta(){
+  document.getElementById('contador').innerHTML = "Pregunta " + (indice+1) + " de " + preguntas.length;
+  document.getElementById('preguntaTexto').innerHTML = preguntas[indice];
+  document.getElementById('progreso').style.width = (indice / preguntas.length * 100) + "%";
+}
+
+function responder(valor){
+  puntos += valor;
+  indice++;
+  if(indice < preguntas.length){ mostrarPregunta(); }
+  else { mostrarCertificado(); }
+}
 
 function mostrarCertificado(){
+  document.getElementById('preguntasPantalla').classList.add('oculto');
+  document.getElementById('resultado').classList.remove('oculto');
+  document.getElementById('nombreFinal').innerHTML = nombreGlobal;
 
-let nombre =
-document.getElementById('nombre').value;
+  let max = preguntas.length * 2;
+  let porc = Math.round(puntos / max * 100);
 
-if(nombre===""){
-alert("Escribe tu nombre");
-return;
+  // ===== AQUÍ SALE LA CARITA SEGÚN LA NOTA =====
+  let carita = "";
+  let textoCert = "";
+  let mensaje = "";
+  let colorNota = "";
+
+  if(porc >= 85){
+    carita = "😇";
+    textoCert = "Por demostrar un excelente espíritu navideño.";
+    mensaje = "¡Felicidades " + nombreGlobal + "! Te has portado SUPER bien.";
+    colorNota = "#2ecc71";
+  } else if(porc >= 60){
+    carita = "😊";
+    textoCert = "Por esforzarte y tener buen espíritu navideño.";
+    mensaje = "¡Muy bien " + nombreGlobal + "! Casi perfecto, sigue así.";
+    colorNota = "#2ecc71";
+  } else if(porc >= 35){
+    carita = "😐";
+    textoCert = "Por prometer portarse mejor en los próximos días.";
+    mensaje = nombreGlobal + ", puedes hacerlo mejor. ¡Todavía tienes tiempo!";
+    colorNota = "#f1c40f";
+  } else {
+    carita = "😢";
+    textoCert = "Por prometer mejorar su comportamiento para entrar en la lista mágica.";
+    mensaje = "¡Uy " + nombreGlobal + "! Papá Noel te está mirando... ¡A portarse bien!";
+    colorNota = "#e74c3c";
+  }
+
+  document.getElementById('caritaFinal').innerHTML = carita;
+  document.getElementById('notaFinal').innerHTML = "Tu nota es: " + porc + "% de bueno";
+  document.getElementById('notaFinal').style.color = colorNota;
+  document.getElementById('saludo').innerHTML = mensaje;
+  document.getElementById('textoCertificado').innerHTML = textoCert;
+
+  if(personajeGlobal=="Papá Noel"){
+    document.getElementById('firma').innerHTML = "🎅 Firmado por Papá Noel";
+  } else {
+    document.getElementById('firma').innerHTML = "👑 Firmado por los Reyes Magos";
+  }
 }
-
-let personaje =
-document.getElementById('personaje').value;
-
-document.getElementById('inicio').classList.add('oculto');
-document.getElementById('resultado').classList.remove('oculto');
-
-document.getElementById('nombreFinal').innerHTML =
-nombre;
-
-document.getElementById('saludo').innerHTML =
-"🎉 ¡Felicidades " + nombre + "!";
-
-if(personaje=="Papá Noel"){
-document.getElementById('firma').innerHTML =
-"🎅 Firmado por Papá Noel";
-}else{
-document.getElementById('firma').innerHTML =
-"👑 Firmado por los Reyes Magos";
-}
-
-}
-
 </script>
-
 </body>
 </html>
